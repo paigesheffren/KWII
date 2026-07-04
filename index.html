@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KWII — AI Fashion Agency</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Fredoka:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --pink-soft: #F5B2CB;
+  --pink-hot: #F2156B;
+  --green: #0C6E3E;
+  --black: #0C0C0C;
+  --white: #ffffff;
+  --gray: #1a1a1a;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Arial', Helvetica, sans-serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+.cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--pink-hot);
+  transform: translate(-50%,-50%);
+  transition: transform 0.08s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 9998; pointer-events: none;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1.5px solid var(--pink-hot);
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease, width 0.2s, height 0.2s;
+  mix-blend-mode: difference;
+}
+body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 24px; height: 24px; }
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 60px; height: 60px; }
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 48px;
+  transition: background 0.4s, padding 0.3s, border-bottom 0.3s;
+}
+nav.scrolled {
+  background: rgba(12,12,12,0.92);
+  backdrop-filter: blur(14px);
+  padding: 14px 48px;
+  border-bottom: 1px solid rgba(245,178,203,0.15);
+}
+.nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.nav-stripe {
+  width: 13px; height: 38px; border-radius: 2px; background: var(--pink-soft);
+  position: relative; overflow: hidden; transition: background 0.3s;
+}
+nav:not(.scrolled) .nav-stripe { background: var(--black); }
+.nav-stripe::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg,transparent 0,transparent 3.5px,var(--pink-hot) 3.5px,var(--pink-hot) 5px);
+  opacity: 0.7;
+}
+.nav-wordmark {
+  font-family: 'Arial Black', Impact, sans-serif; font-size: 20px; font-weight: 900;
+  letter-spacing: 4px; color: var(--black); transition: color 0.3s;
+}
+nav.scrolled .nav-wordmark { color: var(--white); }
+nav:not(.scrolled) .nav-stripe { background: var(--black); }
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-size: 12px; letter-spacing: 2px; text-decoration: none;
+  color: rgba(12,12,12,0.6); transition: color 0.2s;
+}
+nav.scrolled .nav-links a { color: rgba(255,255,255,0.5); }
+.nav-links a:hover { color: var(--pink-hot) !important; }
+.nav-pill {
+  background: var(--black); color: var(--white); border: none;
+  padding: 10px 22px; font-size: 12px; font-weight: 700; letter-spacing: 2px;
+  cursor: none; border-radius: 2px; text-decoration: none; transition: background 0.2s, color 0.2s;
+}
+nav.scrolled .nav-pill { background: var(--pink-hot); }
+.nav-pill:hover { background: var(--pink-hot); color: var(--white); }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh; background: var(--pink-soft);
+  display: grid; grid-template-columns: 1fr 420px;
+  align-items: center; gap: 0;
+  padding: 120px 0 80px 48px;
+  position: relative; overflow: hidden;
+}
+.hero-lines-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.hero-lines-wrap svg { width: 100%; height: 100%; }
+@keyframes waveShift { 0%{d:path("M-200,50 C200,20 400,80 700,50 C900,28 1100,72 1400,50")} 50%{d:path("M-200,50 C150,75 380,25 680,55 C920,75 1150,25 1400,50")} 100%{d:path("M-200,50 C200,20 400,80 700,50 C900,28 1100,72 1400,50")} }
+.wl { animation: waveDrift linear infinite alternate; }
+.wl:nth-child(1){animation-duration:7s;opacity:0.12;}
+.wl:nth-child(2){animation-duration:9s;animation-direction:alternate-reverse;opacity:0.09;}
+.wl:nth-child(3){animation-duration:11s;opacity:0.14;}
+.wl:nth-child(4){animation-duration:6s;animation-direction:alternate-reverse;opacity:0.08;}
+.wl:nth-child(5){animation-duration:13s;opacity:0.1;}
+@keyframes waveDrift { from{transform:translateX(0)} to{transform:translateX(-30px)} }
+.hero-content { position: relative; z-index: 2; }
+.hero-eyebrow {
+  display: inline-block; background: var(--black); color: var(--pink-soft);
+  font-size: 10px; letter-spacing: 5px; font-weight: 700; padding: 6px 14px;
+  margin-bottom: 28px;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.6s 0.1s, transform 0.6s 0.1s;
+}
+.hero-eyebrow.visible { opacity: 1; transform: translateY(0); }
+.hero-h1 {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: clamp(58px, 8.5vw, 106px);
+  font-weight: 900; line-height: 0.9; color: var(--black);
+  margin-bottom: 32px;
+}
+.hero-h1 .line {
+  display: block; overflow: hidden;
+}
+.hero-h1 .line span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.hero-h1 .line span.visible { transform: translateY(0); }
+.hero-h1 .line:nth-child(2) span { transition-delay: 0.08s; }
+.hero-h1 .line:nth-child(3) span { transition-delay: 0.16s; color: var(--pink-hot); }
+.hero-sub {
+  font-size: 15px; color: rgba(12,12,12,0.55); line-height: 1.7;
+  max-width: 380px; margin-bottom: 40px;
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.6s 0.5s, transform 0.6s 0.5s;
+}
+.hero-sub.visible { opacity: 1; transform: translateY(0); }
+.hero-btns {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.6s 0.65s, transform 0.6s 0.65s;
+}
+.hero-btns.visible { opacity: 1; transform: translateY(0); }
+.btn-dark {
+  background: var(--black); color: var(--white); border: none;
+  padding: 15px 34px; font-size: 12px; font-weight: 700; letter-spacing: 2px;
+  cursor: none; border-radius: 2px; text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-dark:hover { background: var(--pink-hot); }
+.btn-outline {
+  background: transparent; color: var(--black);
+  border: 1.5px solid var(--black);
+  padding: 15px 34px; font-size: 12px; font-weight: 700; letter-spacing: 2px;
+  cursor: none; border-radius: 2px; text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-outline:hover { background: var(--black); color: var(--pink-soft); }
+
+/* Hero stats */
+.hero-stats {
+  display: flex; gap: 40px; margin-top: 60px; padding-top: 28px;
+  border-top: 1px solid rgba(12,12,12,0.2);
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.6s 0.8s, transform 0.6s 0.8s;
+}
+.hero-stats.visible { opacity: 1; transform: translateY(0); }
+.stat-num { font-family: 'Arial Black', Impact, sans-serif; font-size: 34px; font-weight: 900; color: var(--black); line-height: 1; }
+.stat-label { font-size: 10px; letter-spacing: 3px; color: rgba(12,12,12,0.45); margin-top: 3px; }
+
+/* Hero model carousel (right column) */
+.hero-models {
+  position: relative; z-index: 2; height: 100vh;
+  display: flex; align-items: center; overflow: hidden;
+}
+.models-track {
+  display: flex; flex-direction: column; gap: 16px;
+  animation: scrollModels 18s linear infinite;
+  will-change: transform;
+}
+.models-track:hover { animation-play-state: paused; }
+@keyframes scrollModels { 0%{transform:translateY(0)} 100%{transform:translateY(-50%)} }
+.model-card-hero {
+  width: 360px; border-radius: 4px; overflow: hidden;
+  position: relative; flex-shrink: 0;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  transition: transform 0.3s;
+}
+.model-card-hero:hover { transform: scale(1.02); }
+.model-card-hero img { width: 100%; height: 440px; object-fit: cover; display: block; }
+.model-card-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, rgba(12,12,12,0.9) 0%, transparent 100%);
+  padding: 24px 18px 16px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.model-card-name { font-family: 'Arial Black', Impact, sans-serif; font-size: 16px; letter-spacing: 2px; }
+.model-card-look { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+/* ─── ABOUT ─── */
+#about { background: var(--black); padding: 120px 48px; overflow: hidden; }
+.about-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.about-tag { font-size: 10px; letter-spacing: 5px; color: var(--pink-hot); font-weight: 700; margin-bottom: 20px; display: block; }
+.about-h2 {
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: clamp(36px,4.5vw,58px); font-weight: 900; line-height: 0.95; color: var(--white); margin-bottom: 28px;
+}
+.about-h2 em { font-style: normal; color: var(--pink-soft); }
+.about-body { font-size: 15px; color: rgba(255,255,255,0.45); line-height: 1.8; margin-bottom: 36px; }
+.about-stripe-vis {
+  display: flex; justify-content: flex-end; align-items: center;
+  opacity: 0; transform: translateX(60px);
+  transition: opacity 0.8s, transform 0.8s;
+}
+.about-stripe-vis.visible { opacity: 1; transform: translateX(0); }
+.stripe-stack { display: flex; gap: 10px; align-items: center; }
+.stripe-bar {
+  border-radius: 3px; background: var(--green); position: relative; overflow: hidden;
+}
+.stripe-bar::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg,transparent 0,transparent 6px,rgba(245,178,203,0.55) 6px,rgba(245,178,203,0.55) 8.5px);
+}
+.stripe-bar:nth-child(1){width:50px;height:180px;}
+.stripe-bar:nth-child(2){width:70px;height:260px;}
+.stripe-bar:nth-child(3){width:50px;height:200px;}
+.stripe-bar:nth-child(4){width:36px;height:140px;}
+.about-left {
+  opacity: 0; transform: translateX(-40px);
+  transition: opacity 0.8s, transform 0.8s;
+}
+.about-left.visible { opacity: 1; transform: translateX(0); }
+.about-points { display: flex; flex-direction: column; gap: 24px; }
+.about-pt { display: flex; gap: 14px; }
+.pt-num { font-family: 'Arial Black', Impact, sans-serif; font-size: 13px; color: var(--pink-hot); min-width: 24px; margin-top: 2px; }
+.pt-title { font-family: 'Arial Black', Impact, sans-serif; font-size: 14px; color: var(--white); margin-bottom: 5px; }
+.pt-body { font-size: 13px; color: rgba(255,255,255,0.4); line-height: 1.6; }
+
+/* ─── GALLERY / ROSTER ─── */
+#gallery { background: #0a0a0a; padding: 120px 0 80px; overflow: hidden; }
+.gallery-head { padding: 0 48px; margin-bottom: 48px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px; }
+.gallery-tag { font-size: 10px; letter-spacing: 5px; color: var(--pink-hot); font-weight: 700; margin-bottom: 14px; display: block; }
+.gallery-h2 { font-family: 'Arial Black', Impact, sans-serif; font-size: clamp(34px,4vw,52px); font-weight: 900; line-height: 0.95; }
+.gallery-h2 em { font-style: normal; color: var(--pink-soft); }
+.gallery-sub { font-size: 13px; color: rgba(255,255,255,0.35); max-width: 300px; line-height: 1.7; }
+/* Carousel */
+.carousel-wrap { position: relative; }
+.carousel-track {
+  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; cursor: grab;
+  padding: 0 48px 32px;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:active { cursor: grabbing; }
+.m-card {
+  flex: 0 0 280px; scroll-snap-align: start; border-radius: 4px;
+  overflow: hidden; position: relative;
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.5s, transform 0.5s, box-shadow 0.3s;
+  background: var(--gray);
+}
+.m-card.visible { opacity: 1; transform: translateY(0); }
+.m-card:hover { box-shadow: 0 24px 60px rgba(245,178,203,0.2); }
+.m-card img { width: 100%; height: 380px; object-fit: cover; display: block; transition: transform 0.5s; }
+.m-card:hover img { transform: scale(1.05); }
+.m-card-body {
+  padding: 16px; background: var(--gray);
+  position: relative;
+}
+.m-card-name { font-family: 'Arial Black', Impact, sans-serif; font-size: 14px; letter-spacing: 2px; color: var(--white); }
+.m-card-look { font-size: 11px; color: rgba(255,255,255,0.4); margin: 4px 0 12px; }
+.add-btn {
+  width: 100%; background: transparent; border: 1px solid rgba(245,178,203,0.3);
+  color: var(--pink-soft); font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  padding: 10px; cursor: none; border-radius: 2px;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.add-btn:hover, .add-btn.added { background: var(--pink-hot); border-color: var(--pink-hot); color: var(--white); }
+.carousel-controls { display: flex; gap: 10px; padding: 0 48px; }
+.cc-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.15);
+  background: transparent; color: var(--white); font-size: 18px; cursor: none;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, border-color 0.2s;
+}
+.cc-btn:hover { background: var(--pink-hot); border-color: var(--pink-hot); }
+
+/* ─── PRICING ─── */
+#pricing { background: var(--pink-soft); padding: 120px 48px; overflow: hidden; }
+.pricing-head { max-width: 900px; margin: 0 auto 48px; }
+.pricing-tag { font-size: 10px; letter-spacing: 5px; color: var(--black); font-weight: 700; margin-bottom: 14px; display: block; opacity: 0.5; }
+.pricing-h2 { font-family: 'Arial Black', Impact, sans-serif; font-size: clamp(34px,4.5vw,56px); font-weight: 900; color: var(--black); line-height: 0.95; margin-bottom: 16px; }
+.pricing-h2 em { font-style: normal; color: var(--pink-hot); }
+.pricing-sub { font-size: 13px; color: rgba(12,12,12,0.5); max-width: 440px; line-height: 1.6; }
+
+/* ─── QUOTE CALCULATOR ─── */
+.quote-wrap { max-width: 900px; margin: 0 auto; }
+.qc-card { background: var(--black); border-radius: 6px; padding: 44px 40px; }
+.qc-row { display: grid; grid-template-columns: 1fr 260px; gap: 48px; align-items: start; }
+.qc-item { margin-bottom: 28px; }
+.qc-item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.qc-item-name { font-family: 'Arial Black', Impact, sans-serif; font-size: 11px; letter-spacing: 3px; color: var(--white); margin-bottom: 4px; }
+.qc-item-sub { font-size: 11px; color: rgba(255,255,255,0.25); letter-spacing: 0.3px; }
+.qc-item-count { font-family: 'Arial Black', Impact, sans-serif; font-size: 40px; color: var(--pink-soft); line-height: 1; min-width: 52px; text-align: right; }
+.qc-slider {
+  width: 100%; -webkit-appearance: none; appearance: none;
+  height: 2px; outline: none; border-radius: 2px; margin-bottom: 10px; cursor: pointer;
+  background: linear-gradient(to right, var(--pink-hot) 0%, rgba(255,255,255,0.12) 0%);
+}
+.qc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--pink-hot); cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(242,21,107,0.18), 0 2px 8px rgba(0,0,0,0.5);
+  transition: box-shadow 0.15s;
+}
+.qc-slider::-webkit-slider-thumb:hover { box-shadow: 0 0 0 7px rgba(242,21,107,0.22), 0 2px 8px rgba(0,0,0,0.5); }
+.qc-tier-labels { display: flex; justify-content: space-between; }
+.qc-tier-labels span { font-size: 9px; letter-spacing: 0.5px; color: rgba(255,255,255,0.18); }
+.qc-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 4px 0 28px; }
+.qc-rush { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; }
+.qc-toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; cursor: pointer; }
+.qc-toggle input { opacity: 0; width: 0; height: 0; }
+.qc-toggle-track {
+  position: absolute; inset: 0; background: rgba(255,255,255,0.1);
+  border-radius: 13px; transition: background 0.2s;
+}
+.qc-toggle-track::before {
+  content: ''; position: absolute; width: 20px; height: 20px;
+  border-radius: 50%; background: white; top: 3px; left: 3px; transition: transform 0.2s;
+}
+.qc-toggle input:checked + .qc-toggle-track { background: var(--pink-hot); }
+.qc-toggle input:checked + .qc-toggle-track::before { transform: translateX(20px); }
+
+/* Result panel */
+.qc-result {
+  background: rgba(255,255,255,0.04); border-radius: 4px; padding: 30px 24px;
+  border: 1px solid rgba(245,178,203,0.1); min-height: 340px;
+  display: flex; flex-direction: column; justify-content: center;
+  position: sticky; top: 100px;
+}
+.qc-result-empty { text-align: center; color: rgba(255,255,255,0.18); font-size: 12px; letter-spacing: 1px; line-height: 1.8; }
+.qc-result-arrow { font-size: 22px; margin-bottom: 10px; opacity: 0.4; }
+.qc-result-active { display: none; }
+.qc-breakdown { margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 16px; }
+.qc-bd-line { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.4); padding: 5px 0; }
+.qc-bd-line span:last-child { color: rgba(255,255,255,0.6); }
+.qc-total-line { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.qc-total-label { font-size: 9px; letter-spacing: 4px; color: rgba(255,255,255,0.25); }
+.qc-total-num { font-family: 'Arial Black', Impact, sans-serif; font-size: 52px; color: var(--pink-soft); line-height: 1; }
+.qc-savings { font-size: 11px; color: #4ade80; margin-bottom: 2px; min-height: 16px; }
+.qc-avg { font-size: 11px; color: rgba(255,255,255,0.22); margin-bottom: 24px; min-height: 16px; }
+.qc-cta {
+  width: 100%; padding: 15px; background: var(--pink-hot); border: none;
+  color: white; font-size: 11px; font-weight: 700; letter-spacing: 3px;
+  cursor: none; border-radius: 2px; transition: opacity 0.2s; margin-bottom: 12px;
+}
+.qc-cta:hover { opacity: 0.85; }
+.qc-note { font-size: 10px; color: rgba(255,255,255,0.18); text-align: center; letter-spacing: 0.8px; }
+
+/* ─── CAST BUILDER PANEL ─── */
+#cast-panel {
+  position: fixed; bottom: 28px; right: 28px; z-index: 800;
+  width: 320px; max-height: 72vh;
+  background: var(--black); border: 1px solid rgba(245,178,203,0.25);
+  border-radius: 6px; box-shadow: 0 24px 70px rgba(0,0,0,0.7);
+  display: flex; flex-direction: column;
+  transform: translateY(calc(100% + 40px)) scale(0.95);
+  opacity: 0; transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s;
+  pointer-events: none;
+}
+#cast-panel.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: all; }
+.cast-hdr {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 18px; border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.cast-hdr-title { font-family: 'Arial Black', Impact, sans-serif; font-size: 13px; letter-spacing: 2px; }
+.cast-hdr-right { display: flex; gap: 8px; align-items: center; }
+.cast-badge {
+  background: var(--pink-hot); color: var(--white);
+  width: 20px; height: 20px; border-radius: 50%;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.cast-close { background: none; border: none; color: rgba(255,255,255,0.3); font-size: 18px; cursor: none; line-height: 1; padding: 2px; }
+.cast-close:hover { color: var(--pink-hot); }
+.cast-body { overflow-y: auto; flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.cast-empty-msg { padding: 28px 16px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.25); line-height: 1.7; }
+.ci {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.04); border-radius: 4px; padding: 8px 10px;
+  animation: slideIn 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes slideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+.ci img { width: 34px; height: 46px; object-fit: cover; border-radius: 2px; }
+.ci-info { flex: 1; }
+.ci-name { font-size: 12px; font-weight: 700; color: var(--white); letter-spacing: 1px; }
+.ci-look { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 1px; }
+.ci-rm { background: none; border: none; color: rgba(255,255,255,0.2); cursor: none; font-size: 16px; }
+.ci-rm:hover { color: var(--pink-hot); }
+.cast-footer { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 8px; }
+.cast-inp {
+  width: 100%; background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1); color: var(--white);
+  font-size: 12px; padding: 10px 12px; border-radius: 3px; font-family: inherit;
+}
+.cast-inp:focus { outline: none; border-color: var(--pink-hot); }
+.cast-inp::placeholder { color: rgba(255,255,255,0.25); }
+textarea.cast-inp { resize: none; height: 55px; }
+.cast-send {
+  width: 100%; background: var(--pink-hot); color: var(--white); border: none;
+  padding: 12px; font-size: 11px; font-weight: 700; letter-spacing: 2px; cursor: none; border-radius: 3px;
+  transition: opacity 0.2s;
+}
+.cast-send:hover { opacity: 0.85; }
+
+/* FAB */
+#cast-fab {
+  position: fixed; bottom: 28px; right: 28px; z-index: 799;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--pink-hot); border: none; color: var(--white);
+  font-size: 20px; cursor: none; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 28px rgba(242,21,107,0.45);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+#cast-fab:hover { transform: scale(1.1); box-shadow: 0 12px 36px rgba(242,21,107,0.55); }
+#cast-fab .badge {
+  position: absolute; top: -5px; right: -5px;
+  background: var(--green); color: var(--white);
+  width: 20px; height: 20px; border-radius: 50%;
+  font-size: 10px; font-weight: 700;
+  display: none; align-items: center; justify-content: center;
+}
+
+/* ─── MODAL ─── */
+.modal-bg {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.88); align-items: center; justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  background: var(--black); border: 1px solid rgba(245,178,203,0.2);
+  border-radius: 6px; padding: 44px; width: 92%; max-width: 460px; position: relative;
+  animation: modalIn 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes modalIn { from{opacity:0;transform:scale(0.93) translateY(20px)} to{opacity:1;transform:none} }
+.modal-x { position: absolute; top: 16px; right: 18px; background: none; border: none; color: rgba(255,255,255,0.35); font-size: 22px; cursor: none; }
+.modal-x:hover { color: var(--pink-hot); }
+.modal-box h3 { font-family: 'Arial Black', Impact, sans-serif; font-size: 26px; color: var(--white); margin-bottom: 4px; }
+.modal-pkg { font-size: 13px; color: var(--pink-hot); font-weight: 700; margin-bottom: 8px; }
+.modal-box p { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 22px; }
+.form-fld {
+  width: 100%; background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1); color: var(--white);
+  font-size: 13px; padding: 12px 14px; border-radius: 3px;
+  font-family: inherit; margin-bottom: 10px;
+}
+.form-fld:focus { outline: none; border-color: var(--pink-hot); }
+.form-fld::placeholder { color: rgba(255,255,255,0.2); }
+textarea.form-fld { resize: none; height: 80px; }
+.form-go {
+  width: 100%; background: var(--pink-hot); color: var(--white); border: none;
+  padding: 14px; font-size: 12px; font-weight: 700; letter-spacing: 2px; cursor: none; border-radius: 3px; margin-top: 6px;
+}
+.form-go:hover { opacity: 0.85; }
+
+/* ─── ROSTER PAGE ─── */
+#roster-page {
+  display: none; position: fixed; inset: 0; z-index: 600;
+  background: var(--black); overflow-y: auto;
+  animation: rosterIn 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+#roster-page.open { display: block; }
+@keyframes rosterIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none} }
+.roster-nav {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(12,12,12,0.95); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(245,178,203,0.12);
+  padding: 18px 48px; display: flex; align-items: center; justify-content: space-between;
+}
+.roster-back {
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: none; color: var(--pink-soft);
+  font-family: 'Fredoka One', cursive; font-size: 15px; cursor: none;
+  letter-spacing: 1px; transition: color 0.2s;
+}
+.roster-back:hover { color: var(--pink-hot); }
+.roster-back svg { width: 16px; height: 16px; stroke: currentColor; }
+.roster-title { font-family: 'Fredoka One', cursive; font-size: 22px; letter-spacing: 3px; color: var(--white); }
+.roster-cast-btn {
+  background: var(--pink-hot); color: var(--white); border: none;
+  padding: 10px 22px; font-family: 'Fredoka One', cursive; font-size: 13px;
+  letter-spacing: 1px; cursor: none; border-radius: 2px; transition: opacity 0.2s;
+}
+.roster-cast-btn:hover { opacity: 0.85; }
+.roster-inner { padding: 52px 48px 80px; max-width: 1300px; margin: 0 auto; }
+.roster-header { margin-bottom: 40px; }
+.roster-header h2 {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(36px,4vw,56px); color: var(--white); line-height: 0.95; margin-bottom: 16px;
+}
+.roster-header h2 em { font-style: normal; color: var(--pink-soft); }
+.roster-header p { font-size: 14px; color: rgba(255,255,255,0.4); max-width: 500px; line-height: 1.7; }
+/* Filters */
+.roster-filters {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px;
+}
+.rf {
+  background: transparent; border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.5); font-family: 'Fredoka', sans-serif; font-weight: 600;
+  font-size: 12px; letter-spacing: 2px; padding: 8px 18px; cursor: none; border-radius: 2px;
+  transition: all 0.2s;
+}
+.rf.active, .rf:hover { background: var(--pink-hot); border-color: var(--pink-hot); color: var(--white); }
+/* Grid */
+.roster-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 16px;
+}
+.r-card {
+  background: var(--gray); border-radius: 4px; overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+.r-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(245,178,203,0.15); }
+.r-card-img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; transition: transform 0.5s; }
+.r-card:hover .r-card-img { transform: scale(1.04); }
+.r-card-placeholder {
+  width: 100%; aspect-ratio: 2/3; display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive; font-size: 56px; letter-spacing: 2px;
+}
+.r-card-body { padding: 14px 16px 16px; }
+.r-card-name { font-family: 'Fredoka One', cursive; font-size: 18px; letter-spacing: 2px; color: var(--white); margin-bottom: 3px; }
+.r-card-look { font-size: 12px; color: rgba(255,255,255,0.4); margin-bottom: 14px; line-height: 1.4; }
+.r-card-price { font-family: 'Fredoka One', cursive; font-size: 14px; color: var(--pink-soft); margin-bottom: 12px; }
+.r-add-btn {
+  width: 100%; background: transparent; border: 1px solid rgba(245,178,203,0.25);
+  color: var(--pink-soft); font-family: 'Fredoka One', cursive; font-size: 12px;
+  letter-spacing: 1px; padding: 10px; cursor: none; border-radius: 2px;
+  transition: all 0.2s;
+}
+.r-add-btn:hover, .r-add-btn.added { background: var(--pink-hot); border-color: var(--pink-hot); color: var(--white); }
+.r-card-gender-tag {
+  position: absolute; top: 12px; right: 12px;
+  background: rgba(12,12,12,0.7); backdrop-filter: blur(4px);
+  color: var(--pink-soft); font-family: 'Fredoka One', cursive;
+  font-size: 10px; letter-spacing: 2px; padding: 3px 8px; border-radius: 2px;
+}
+@media(max-width:768px) {
+  .roster-nav { padding: 16px 20px; }
+  .roster-inner { padding: 36px 20px 60px; }
+  .roster-grid { grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 10px; }
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--black); border-top: 1px solid rgba(245,178,203,0.1);
+  padding: 60px 48px; text-align: center;
+}
+.footer-logo { font-family: 'Arial Black', Impact, sans-serif; font-size: 36px; font-weight: 900; color: var(--white); letter-spacing: 5px; margin-bottom: 6px; }
+.footer-tagline { font-size: 10px; letter-spacing: 5px; color: rgba(255,255,255,0.25); margin-bottom: 30px; }
+.footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
+.footer-links a { color: rgba(255,255,255,0.3); text-decoration: none; font-size: 12px; letter-spacing: 1px; transition: color 0.2s; }
+.footer-links a:hover { color: var(--pink-hot); }
+.footer-copy { font-size: 11px; color: rgba(255,255,255,0.15); }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  #hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+  .hero-models { display: none; }
+  nav { padding: 16px 24px; }
+  nav.scrolled { padding: 14px 24px; }
+  .nav-links { display: none; }
+  #about .about-inner { grid-template-columns: 1fr; }
+  .about-stripe-vis { justify-content: center; }
+  section, #gallery, #about, #pricing { padding: 80px 24px; }
+  .carousel-track { padding: 0 24px 28px; }
+  .carousel-controls { padding: 0 24px; }
+  .gallery-head { padding: 0 24px; }
+  footer { padding: 48px 24px; }
+  #cast-panel { width: calc(100vw - 40px); right: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-brand" href="#hero">
+    <div class="nav-stripe"></div>
+    <span class="nav-wordmark">KWII</span>
+  </a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#" onclick="openRoster();return false;" style="color:var(--pink-soft)!important;">Full Roster</a>
+  </div>
+  <a class="nav-pill" href="#" onclick="openRoster();return false;">View Roster</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-lines-wrap">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <path class="wl" d="M-200,80 C200,55 450,110 750,80 C1050,50 1250,105 1600,80" fill="none" stroke="#0C0C0C" stroke-width="1.5"/>
+      <path class="wl" d="M-200,180 C180,158 420,202 720,180 C1020,158 1250,202 1600,180" fill="none" stroke="#F2156B" stroke-width="1"/>
+      <path class="wl" d="M-200,310 C220,288 460,332 760,310 C1060,288 1280,332 1600,310" fill="none" stroke="#0C0C0C" stroke-width="1.5"/>
+      <path class="wl" d="M-200,450 C200,430 440,470 740,450 C1040,430 1280,470 1600,450" fill="none" stroke="#F2156B" stroke-width="0.8"/>
+      <path class="wl" d="M-200,600 C200,580 450,622 750,600 C1050,578 1280,622 1600,600" fill="none" stroke="#0C6E3E" stroke-width="1"/>
+      <path class="wl" d="M-200,750 C200,730 450,772 750,750 C1050,728 1280,772 1600,750" fill="none" stroke="#0C0C0C" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" id="heroEyebrow">THE NEW WAVE OF FASHION</div>
+    <h1 class="hero-h1">
+      <span class="line"><span id="hl1">YOUR</span></span>
+      <span class="line"><span id="hl2">CAST.</span></span>
+      <span class="line"><span id="hl3">YOUR BRAND.</span></span>
+    </h1>
+    <p class="hero-sub" id="heroSub">Diverse AI models. Editorial-grade campaigns. No casting calls, no shoots, no delays — just content that sells.</p>
+    <div class="hero-btns" id="heroBtns">
+      <a class="btn-dark" href="#gallery">Browse the Roster</a>
+      <a class="btn-outline" href="#pricing">View Pricing</a>
+    </div>
+    <div class="hero-stats" id="heroStats">
+      <div><div class="stat-num" id="statModels" data-target="0">0</div><div class="stat-label">AI MODELS</div></div>
+      <div><div class="stat-num">$50</div><div class="stat-label">PER STILL</div></div>
+      <div><div class="stat-num" data-target="48">0</div><div class="stat-label">HR DELIVERY</div></div>
+    </div>
+  </div>
+  <div class="hero-models" id="heroModels"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-left" id="aboutLeft">
+      <span class="about-tag">WHO WE ARE</span>
+      <h2 class="about-h2">THE <em>NEW WAVE</em> OF FASHION CONTENT</h2>
+      <p class="about-body">KWII is a fully AI-powered fashion agency. We deliver editorial-grade model content on demand — no shoots, no casting, no waiting. Just diverse, beautiful content that moves product.</p>
+      <div class="about-points">
+        <div class="about-pt"><span class="pt-num">01</span><div><div class="pt-title">No Shoots. Ever.</div><div class="pt-body">Every image is generated on demand. No studio, no travel, no weather days.</div></div></div>
+        <div class="about-pt"><span class="pt-num">02</span><div><div class="pt-title">Diverse by Default.</div><div class="pt-body">Our roster spans genders, ethnicities, and body types — truly representative casting without the logistics.</div></div></div>
+        <div class="about-pt"><span class="pt-num">03</span><div><div class="pt-title">Editorial Grade.</div><div class="pt-body">Flash editorial aesthetic, full-body agency shots, built for Instagram, e-commerce, and campaign use.</div></div></div>
+      </div>
+    </div>
+    <div class="about-stripe-vis" id="aboutVis">
+      <div class="stripe-stack">
+        <div class="stripe-bar"></div>
+        <div class="stripe-bar"></div>
+        <div class="stripe-bar"></div>
+        <div class="stripe-bar"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding:120px 0 80px;">
+  <div class="gallery-head">
+    <div>
+      <span class="gallery-tag">THE ROSTER</span>
+      <h2 class="gallery-h2">BUILD YOUR <em>DREAM CAST</em></h2>
+    </div>
+    <p class="gallery-sub">Tap any model to add them to your campaign brief. We'll handle the rest.</p>
+  </div>
+  <div class="carousel-wrap">
+    <div class="carousel-track" id="carouselTrack"></div>
+    <div class="carousel-controls" style="margin-top:16px;">
+      <button class="cc-btn" onclick="carouselScroll(-1)">←</button>
+      <button class="cc-btn" onclick="carouselScroll(1)">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing-head">
+    <span class="pricing-tag">PRICING</span>
+    <h2 class="pricing-h2">BUILD YOUR<br/><em>QUOTE.</em></h2>
+    <p class="pricing-sub">Drag the sliders to see your price instantly. The more you order, the lower the cost per asset.</p>
+  </div>
+
+  <!-- QUOTE CALCULATOR -->
+  <div class="quote-wrap">
+    <div class="qc-card">
+      <div class="qc-row">
+
+        <!-- LEFT: Controls -->
+        <div class="qc-controls">
+
+          <div class="qc-item">
+            <div class="qc-item-header">
+              <div>
+                <div class="qc-item-name">STILL PHOTOS</div>
+                <div class="qc-item-sub">Full-body editorial stills · 48hr delivery</div>
+              </div>
+              <div class="qc-item-count" id="stillsCount">0</div>
+            </div>
+            <input type="range" class="qc-slider" id="stillsSlider" min="0" max="50" value="0" oninput="updateQuote()">
+            <div class="qc-tier-labels">
+              <span>1–3 · $50</span><span>4–10 · $35</span><span>11–25 · $22</span><span>26+ · $12</span>
+            </div>
+          </div>
+
+          <div class="qc-divider"></div>
+
+          <div class="qc-item">
+            <div class="qc-item-header">
+              <div>
+                <div class="qc-item-name">VIDEOS / REELS</div>
+                <div class="qc-item-sub">Animated clips up to 5s · Reel-ready format</div>
+              </div>
+              <div class="qc-item-count" id="videosCount">0</div>
+            </div>
+            <input type="range" class="qc-slider" id="videosSlider" min="0" max="20" value="0" oninput="updateQuote()">
+            <div class="qc-tier-labels">
+              <span>1–3 · $150</span><span>4–8 · $110</span><span>9+ · $80</span>
+            </div>
+          </div>
+
+          <div class="qc-divider"></div>
+
+          <div class="qc-rush">
+            <div>
+              <div class="qc-item-name">RUSH DELIVERY</div>
+              <div class="qc-item-sub">24hr turnaround instead of 48hr · flat +$100</div>
+            </div>
+            <label class="qc-toggle">
+              <input type="checkbox" id="rushToggle" onchange="updateQuote()">
+              <span class="qc-toggle-track"></span>
+            </label>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Price result -->
+        <div class="qc-result">
+          <div class="qc-result-empty" id="qcEmpty">
+            <div class="qc-result-arrow">↑</div>
+            <div>Drag the sliders to<br/>build your quote</div>
+          </div>
+          <div class="qc-result-active" id="qcActive">
+            <div class="qc-breakdown" id="qcBreakdown"></div>
+            <div class="qc-total-line">
+              <span class="qc-total-label">TOTAL</span>
+              <span class="qc-total-num" id="qcTotalNum">$0</span>
+            </div>
+            <div class="qc-savings" id="qcSavings"></div>
+            <div class="qc-avg" id="qcAvg"></div>
+            <button class="qc-cta" onclick="bookFromQuote()">BOOK THIS CAMPAIGN</button>
+            <div class="qc-note">No shoots · Any model · Edits included</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">KWII</div>
+  <div class="footer-tagline">AI FASHION AGENCY</div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#gallery">Roster</a>
+    <a href="#pricing">Pricing</a>
+    <a href="https://instagram.com/kwii" target="_blank">@KWII</a>
+  </div>
+  <div class="footer-copy">© 2026 KWII. All model content generated by AI.</div>
+</footer>
+
+<!-- ROSTER PAGE -->
+<div id="roster-page">
+  <div class="roster-nav">
+    <button class="roster-back" onclick="closeRoster()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M5 12l7-7M5 12l7 7"/></svg>
+      Back to KWII
+    </button>
+    <div class="roster-title">KWII ROSTER</div>
+    <button class="roster-cast-btn" onclick="closeRoster(); setTimeout(()=>{ if(!panelOpen) toggleCast(); },400)">View Your Cast</button>
+  </div>
+  <div class="roster-inner">
+    <div class="roster-header">
+      <h2>THE <em>FULL ROSTER</em></h2>
+      <p>Browse our complete AI model roster. Add any model to your cast to start building your campaign brief.</p>
+    </div>
+    <div class="roster-filters">
+      <button class="rf active" onclick="filterRoster('all', this)">ALL MODELS</button>
+      <button class="rf" onclick="filterRoster('F', this)">WOMEN</button>
+      <button class="rf" onclick="filterRoster('M', this)">MEN</button>
+    </div>
+    <div class="roster-grid" id="rosterGrid"></div>
+  </div>
+</div>
+
+<!-- CAST PANEL -->
+<div id="cast-panel">
+  <div class="cast-hdr">
+    <span class="cast-hdr-title">YOUR CAST</span>
+    <div class="cast-hdr-right">
+      <span class="cast-badge" id="castBadge">0</span>
+      <button class="cast-close" onclick="toggleCast()">×</button>
+    </div>
+  </div>
+  <div class="cast-body" id="castBody">
+    <div class="cast-empty-msg" id="castEmpty">Add models from the roster to start your campaign brief.</div>
+  </div>
+  <div class="cast-footer">
+    <input class="cast-inp" id="castProduct" placeholder="Product(s) you're shooting" type="text"/>
+    <textarea class="cast-inp" id="castNotes" placeholder="Campaign notes, look direction, brief..."></textarea>
+    <button class="cast-send" onclick="sendCast()">SEND BRIEF TO KWII →</button>
+  </div>
+</div>
+
+<button id="cast-fab" onclick="toggleCast()">
+  🎬<span class="badge" id="fabBadge">0</span>
+</button>
+
+<!-- BOOKING MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal()">×</button>
+    <h3>Book Your Campaign</h3>
+    <div class="modal-pkg" id="modalPkg"></div>
+    <p>Fill in your details and we'll get back to you within 24 hours.</p>
+    <input class="form-fld" id="bName" placeholder="Your name" type="text"/>
+    <input class="form-fld" id="bEmail" placeholder="Email address" type="email"/>
+    <input class="form-fld" id="bBrand" placeholder="Brand / Company" type="text"/>
+    <textarea class="form-fld" id="bNotes" placeholder="Tell us about your product and campaign goals..."></textarea>
+    <button class="form-go" onclick="submitBooking()">SEND ENQUIRY →</button>
+  </div>
+</div>
+
+<script>
+// ─── MODELS DATA ───
+const MODELS = [
+  // ── AI-GENERATED ──
+  { id:1, name:'AMARA', look:'Black · Studio editorial', gender:'F',
+    img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260626_035932_11ab6ac5-3c06-43db-b5a1-75ded35728a9_min.webp' },
+  { id:2, name:'MARCO', look:'Latino · Street linen', gender:'M',
+    img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260626_035937_55729718-4109-43be-8252-8ec3347d31df_min.webp' },
+  { id:3, name:'YUKI', look:'East Asian · Satin editorial', gender:'F',
+    img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260626_035942_5bfb012b-a202-4436-8fe1-4b3e72b06c63_min.webp' },
+  { id:4, name:'DARIUS', look:'Mixed · Athletic streetwear', gender:'M',
+    img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260626_035947_a9ca7022-e2ad-4a7c-9ce6-b61aa39b0683_min.webp' },
+  // ── LOCAL STILLS (Month 1 Agency Drop + Summer Streetwear) ──
+  // Genders verified against generation docs (Month_1_Agency_Drop.md + Summer_Streetwear_Drop.md)
+  { id:5,  name:'ZEN',       look:'Mixed · Stone steps sweatpants',       gender:'M', img:'models/hf_20260623_040002_f65748e3-c91a-4aa6-9e55-208ace6a8bf2.png' },
+  { id:6,  name:'ADAEZE',    look:'West African · Plaza cream silver',     gender:'F', img:'models/hf_20260623_040009_f3810ea6-f20e-4db7-927d-e4a87ba7ebf4.png' },
+  { id:7,  name:'JOON',      look:'Korean · Navy bomber storefront',       gender:'M', img:'models/hf_20260623_040015_1ad745ff-50e4-46fa-a7f9-5002f34b6066.png' },
+  { id:8,  name:'CARMEN',    look:'Dominican · Concrete wall curls',       gender:'F', img:'models/hf_20260623_040021_7c6c2848-c723-4ef6-a16e-71f199b2fe1c.png' },
+  { id:9,  name:'OMAR',      look:'Moroccan · Urban plaza olive',          gender:'M', img:'models/hf_20260623_040107_e1cb8e55-c838-4976-b657-b789e77d12bc.png' },
+  { id:10, name:'VALENTINA', look:'Mixed · Street walk black trousers',    gender:'F', img:'models/hf_20260623_040116_acc21136-e6ac-4b8f-bf76-3bde069cbcd9.png' },
+  { id:11, name:'GABRIEL',   look:'Brazilian · Bus stop rust tee',         gender:'M', img:'models/hf_20260623_040123_6e0f5b66-c951-4659-8fa9-4d736052c16b.png' },
+  { id:12, name:'NADIA',     look:'Moroccan · Stone wall khaki ribbed',    gender:'F', img:'models/hf_20260623_040139_8b0c1a73-e4fc-4db2-8cef-d7bc315ab3b3.png' },
+  { id:13, name:'TAO',       look:'Japanese · Concrete pillar cream knit', gender:'M', img:'models/hf_20260623_040148_3e8dcedd-db19-4aa2-84d3-d699ce0b8b9d.png' },
+  { id:14, name:'DARIA',     look:'European · Staircase black hoodie',     gender:'F', img:'models/hf_20260623_040154_936a367f-4f04-419e-b06d-07c7185b17e4.png' },
+  { id:15, name:'ROME',      look:'Black · Rooftop gold chain button-up',  gender:'M', img:'models/hf_20260623_040159_566ce6d5-82ae-41a7-9e50-5b3fcb7e4f92.png' },
+  { id:16, name:'PRIYA',     look:'South Asian · Painted wall gold rings', gender:'F', img:'models/hf_20260623_040205_2565ce5d-053f-404b-a481-1d1b15bacc1d.png' },
+  { id:17, name:'FINN',      look:'European · Fire escape red hair khaki', gender:'M', img:'models/hf_20260623_040302_44293db3-3f97-42dd-a445-cf353f06f892.png' },
+  { id:18, name:'LUCIA',     look:'Afro-Caribbean · Walking blazer twists',gender:'F', img:'models/hf_20260623_040308_f553d5a8-987e-41da-b654-c0b9f9c02e09.png' },
+  { id:19, name:'JAVON',     look:'Filipino · Elevator mirror hoop',       gender:'M', img:'models/hf_20260623_040316_68b08345-cef0-4958-8600-b7f73354a4c8.png' },
+  { id:20, name:'ISABELLA',  look:'European · Bookstore auburn wide jeans',gender:'F', img:'models/hf_20260623_040321_8e0bbb0c-e22e-42b0-af80-3046c4787be3.png' },
+  { id:21, name:'SHIN',      look:'Egyptian · Street café linen suede',    gender:'M', img:'models/hf_20260623_040327_b25d2623-1982-48a8-a7ec-cdc75f21662a.png' },
+  { id:22, name:'SKYE',      look:'Japanese · Café grey loafers',          gender:'F', img:'models/hf_20260623_040336_fd4f49dc-1d7d-47e3-acf9-0252fe5afd6c.png' },
+  { id:23, name:'DEON',      look:'Haitian · Concrete wall ribbed vest',   gender:'M', img:'models/hf_20260623_040342_6ff61747-5b57-4d3b-904e-5ebef62fb0e4.png' },
+  { id:24, name:'AYANA',     look:'Black · Rooftop nude blazer',           gender:'F', img:'models/hf_20260623_040348_892410e1-8757-4c26-9017-ccd36902cd1e.png' },
+  { id:25, name:'COLE',      look:'European · Cobblestone turtleneck',     gender:'M', img:'models/hf_20260623_040427_032fe7ef-64c2-482b-beb1-7a2d7b1dc785.png' },
+  { id:26, name:'LEILA',     look:'Middle Eastern · Walkway cream linen',  gender:'F', img:'models/hf_20260623_040433_d49dca55-e25c-4cc7-bf97-b1cb3083617f.png' },
+  { id:27, name:'MILO',      look:'Afro-Latino · Painted wall cream hoodie',gender:'M',img:'models/hf_20260623_040439_af42cfa5-f5e2-490b-8c24-bd537fe1836c.png' },
+  { id:28, name:'SOLEIL',    look:'Filipino · Fire escape crop sweatshirt',gender:'F', img:'models/hf_20260623_040446_c7eb6fd4-f4c1-4863-a25c-809dd7328576.png' },
+  { id:29, name:'CASEY',     look:'European · Vintage car blonde denim',   gender:'M', img:'models/hf_20260623_040457_b98f0917-1e6e-4a23-aba9-b53141ffc204.png' },
+  { id:30, name:'CAMILA',    look:'Haitian · Stone steps braids bun',      gender:'F', img:'models/hf_20260623_040502_68650341-571d-4b18-a88f-d94caa615123.png' },
+  { id:31, name:'ROMAN',     look:'European · Garage door angular olive',  gender:'M', img:'models/hf_20260623_040511_c18f5a49-215d-4151-8128-a8d6adacab33.png' },
+  { id:32, name:'REYNA',     look:'Mexican · Building exterior gold hoops',gender:'F', img:'models/hf_20260623_040517_a55de17b-b703-461f-9397-2bf7a04ca862.png' },
+  { id:33, name:'MEERA',     look:'South Asian · Beige wall minimal',      gender:'F', img:'models/hf_20260623_040615_b82abf58-9b68-4df8-8ff6-c5fb3d813cfd.png' },
+  // ── SUMMER STREETWEAR DROP ──
+  { id:34, name:'ZARI',      look:'Black · Natural afro white crop cargo', gender:'F', img:'models/hf_20260623_044219_3237e4ea-ee7f-4a42-8266-1f37bac9e195.png' },
+  { id:35, name:'SANTI',     look:'Latino · Beach boardwalk open linen',   gender:'M', img:'models/hf_20260623_044220_e396805a-86ec-49ff-a522-f9f0cb3708ef.png' },
+  { id:36, name:'SUKI',      look:'East Asian · Yellow sundress alley',    gender:'F', img:'models/hf_20260623_044221_a7202323-9617-4121-ba2c-58dc0e4f8951.png' },
+  { id:37, name:'HUGO',      look:'European · Concrete steps graphic tee', gender:'M', img:'models/hf_20260623_044222_0a3d27d7-4d05-415f-8fde-65d68a3220b0.png' },
+  { id:38, name:'BRISA',     look:'Brazilian · Rooftop golden hour bikini',gender:'F', img:'models/hf_20260623_044223_19eebed1-99dd-40ce-839d-fa19cd70d461.png' },
+  { id:39, name:'SEUN',      look:'West African · Street corner white tank',gender:'M',img:'models/hf_20260623_044224_8b18ffc0-e202-4c30-91ca-48f6b7823c8b.png' },
+  { id:40, name:'EZRA',      look:'Korean · Linen button-up storefront',   gender:'M', img:'models/hf_20260623_044227_570337ac-69f7-4138-a92f-71ab83ba31e8.png' },
+  { id:41, name:'FATOU',     look:'Moroccan · Sunlit plaza floral blouse', gender:'F', img:'models/hf_20260623_044308_b89a691b-cc73-4fd3-b627-4516e2a9fdd9.png' },
+  { id:42, name:'CIRO',      look:'Mixed · Basketball court mesh jersey',  gender:'M', img:'models/hf_20260623_044310_35219385-9d5b-4919-981f-69af408fa40d.png' },
+  { id:43, name:'YASMIN',    look:'European · Sidewalk knotted tee western boots',gender:'F',img:'models/hf_20260623_044312_784d611a-5de1-4c8d-9f26-68dab0eb7284.png' },
+  { id:44, name:'THEO',      look:'Dominican · Sidewalk white oversized chains',gender:'M',img:'models/hf_20260623_044313_3c4ac7c0-8828-4493-b665-364543e97e1c.png' },
+  { id:45, name:'SORAYA',    look:'Middle Eastern · Café terrace linen',   gender:'F', img:'models/hf_20260623_044315_2be64b6a-0e0a-45d7-a1bb-d2e5473a7c0b.png' },
+  { id:46, name:'TARO',      look:'Japanese · Concrete wall satin athletic',gender:'M',img:'models/hf_20260623_044317_01990563-f3c2-44f4-8372-f8e7d38feb7a.png' },
+  { id:47, name:'ZOLA',      look:'Afro-Caribbean · Fire escape long box braids',gender:'F',img:'models/hf_20260623_044318_f30157ae-3b6d-45e6-a2d3-fad17b522746.png' },
+  // ── SOUL 2.0 DROP — July 2026 ──
+  { id:48, name:'REMY',      look:'Black · NYC alley cargo streetwear',          gender:'M', img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011752_bfe845c7-ea85-413a-a8a0-0f647f8d4099_min.webp' },
+  { id:49, name:'HANA',      look:'East Asian · Urban mural band tee',           gender:'F', img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011802_02a18985-7b59-42e8-9714-8dc6a4465143_min.webp' },
+  { id:50, name:'LOLA',      look:'Brazilian · Tropical beach crochet coverup',  gender:'F', img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011806_c50c7ba8-945e-4262-be01-a3f1e1d79ed0_min.webp' },
+  { id:51, name:'RANIA',     look:'Middle Eastern · Nightclub satin slip burgundy',gender:'F',img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011812_4a3225ff-ae2f-44af-9e62-7025f3591389_min.webp' },
+  { id:52, name:'LUKA',      look:'Scandinavian · Mountain gorpcore Arc\'teryx', gender:'M', img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011816_26631e1a-8b89-4c6f-bd65-4c03413eb27c_min.webp' },
+  { id:53, name:'IMANI',     look:'West African · White marble couture gown',    gender:'F', img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011822_395333c3-e9d1-4a22-b238-3e5030b5eb93_min.webp' },
+  { id:54, name:'KAI',       look:'Korean · Golden hour skate bomber',           gender:'M', img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011828_87514a77-b5da-464b-bb88-c8cd1ddd683e_min.webp' },
+  { id:55, name:'ZARA',      look:'Afro-Latina · Rooftop rhinestone party',      gender:'F', img:'https://d8j0ntlcm91z4.cloudfront.net/user_3ElzCA2GoDQR3BljtFUH35Od0JT/hf_20260629_011833_f39b6516-951d-44b1-8c24-5f2b58e2cdb5_min.webp' },
+];
+
+// ─── DYNAMIC MODEL COUNT ───
+document.getElementById('statModels').dataset.target = MODELS.length;
+
+const PLACEHOLDER_COLORS = ['#1a0a12','#0a1a10','#120a1a','#1a1200','#0a0a1a'];
+
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function animRing(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+
+// ─── NAV SCROLL ───
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 60); });
+
+// ─── HERO ANIMATIONS ───
+window.addEventListener('load', () => {
+  setTimeout(()=>{ document.getElementById('heroEyebrow').classList.add('visible'); }, 100);
+  setTimeout(()=>{ document.getElementById('hl1').classList.add('visible'); }, 300);
+  setTimeout(()=>{ document.getElementById('hl2').classList.add('visible'); }, 400);
+  setTimeout(()=>{ document.getElementById('hl3').classList.add('visible'); }, 500);
+  setTimeout(()=>{ document.getElementById('heroSub').classList.add('visible'); }, 650);
+  setTimeout(()=>{ document.getElementById('heroBtns').classList.add('visible'); }, 800);
+  setTimeout(()=>{ document.getElementById('heroStats').classList.add('visible'); countUp(); }, 950);
+});
+
+// ─── COUNT UP ───
+function countUp() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = +el.dataset.target, dur = 1400;
+    const start = performance.now();
+    const step = ts => {
+      const p = Math.min((ts-start)/dur, 1);
+      el.textContent = Math.round(p*target)+(target===48?'':'');
+      if(p<1) requestAnimationFrame(step);
+      else el.textContent = target;
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// ─── HERO MODELS MARQUEE ───
+function buildHeroModels() {
+  const wrap = document.getElementById('heroModels');
+  const real = MODELS.filter(m=>m.img);
+  // Duplicate for infinite loop
+  const all = [...real, ...real];
+  const track1 = document.createElement('div');
+  track1.className = 'models-track';
+  const track2 = document.createElement('div');
+  track2.className = 'models-track';
+  track2.style.animation = 'scrollModels 18s linear infinite reverse';
+  all.forEach((m,i) => {
+    const div = document.createElement('div');
+    div.className = 'model-card-hero';
+    div.innerHTML = `
+      <img src="${m.img}" alt="${m.name}" onerror="this.parentElement.style.background='#1a0a12'"/>
+      <div class="model-card-label">
+        <div><div class="model-card-name">${m.name}</div><div class="model-card-look">${m.look}</div></div>
+      </div>`;
+    if(i%2===0) track1.appendChild(div);
+    else track2.appendChild(div);
+  });
+  wrap.appendChild(track1);
+  wrap.appendChild(track2);
+  wrap.style.gap='16px';
+  wrap.style.display='flex';
+  wrap.style.alignItems='center';
+}
+buildHeroModels();
+
+// ─── CAROUSEL BUILD ───
+function buildCarousel() {
+  const track = document.getElementById('carouselTrack');
+  MODELS.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'm-card';
+    div.style.transitionDelay = (i*0.04)+'s';
+    div.id = 'mc-'+m.id;
+    const imgContent = m.img
+      ? `<img src="${m.img}" alt="${m.name}"/>`
+      : `<div style="width:100%;height:380px;background:${PLACEHOLDER_COLORS[i%5]};display:flex;align-items:center;justify-content:center;"><span style="font-family:'Arial Black',sans-serif;font-size:40px;color:rgba(245,178,203,0.15);letter-spacing:3px;">${m.name[0]}</span></div>`;
+    div.innerHTML = `
+      ${imgContent}
+      <div class="m-card-body">
+        <div class="m-card-name">${m.name}</div>
+        <div class="m-card-look">${m.look}</div>
+        <button class="add-btn" id="ab-${m.id}" onclick="toggleModel(${m.id})">+ ADD TO CAST</button>
+      </div>`;
+    track.appendChild(div);
+  });
+}
+buildCarousel();
+
+function carouselScroll(dir) {
+  const t = document.getElementById('carouselTrack');
+  t.scrollBy({ left: dir * 310, behavior: 'smooth' });
+}
+
+// Drag scroll
+const ct = document.getElementById('carouselTrack');
+let isDragging=false, startX=0, scrollLeft=0;
+ct.addEventListener('mousedown', e=>{ isDragging=true; startX=e.pageX-ct.offsetLeft; scrollLeft=ct.scrollLeft; ct.style.cursor='grabbing'; });
+ct.addEventListener('mouseleave',()=>{ isDragging=false; ct.style.cursor='grab'; });
+ct.addEventListener('mouseup',()=>{ isDragging=false; ct.style.cursor='grab'; });
+ct.addEventListener('mousemove', e=>{ if(!isDragging) return; e.preventDefault(); const x=e.pageX-ct.offsetLeft; ct.scrollLeft=scrollLeft-(x-startX)*1.2; });
+
+// ─── SCROLL OBSERVER ───
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      e.target.classList.add('visible');
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.m-card, .about-left, .about-stripe-vis').forEach(el => obs.observe(el));
+
+// ─── CAST LOGIC ───
+let cast = [];
+let panelOpen = false;
+
+function toggleModel(id) {
+  const m = MODELS.find(x=>x.id===id);
+  const idx = cast.findIndex(x=>x.id===id);
+  const btn = document.getElementById('ab-'+id);
+  if(idx===-1){
+    cast.push(m);
+    btn.textContent='✓ IN CAST';
+    btn.classList.add('added');
+    if(!panelOpen) toggleCast();
+  } else {
+    cast.splice(idx,1);
+    btn.textContent='+ ADD TO CAST';
+    btn.classList.remove('added');
+  }
+  renderCast();
+}
+
+function renderCast() {
+  const body = document.getElementById('castBody');
+  const empty = document.getElementById('castEmpty');
+  const count = cast.length;
+  document.getElementById('castBadge').textContent = count;
+  const fab = document.getElementById('fabBadge');
+  fab.textContent = count;
+  fab.style.display = count > 0 ? 'flex' : 'none';
+  empty.style.display = count===0 ? 'block' : 'none';
+  document.querySelectorAll('.ci').forEach(el=>el.remove());
+  cast.forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'ci';
+    d.innerHTML = `
+      ${m.img ? `<img src="${m.img}" alt="${m.name}"/>` : `<div style="width:34px;height:46px;background:#1a0a12;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:11px;color:rgba(245,178,203,0.4);">${m.name[0]}</div>`}
+      <div class="ci-info"><div class="ci-name">${m.name}</div><div class="ci-look">${m.look}</div></div>
+      <button class="ci-rm" onclick="toggleModel(${m.id})">×</button>`;
+    body.insertBefore(d, empty);
+  });
+}
+
+function toggleCast() {
+  panelOpen = !panelOpen;
+  document.getElementById('cast-panel').classList.toggle('open', panelOpen);
+}
+
+function sendCast() {
+  if(cast.length===0){ alert('Add at least one model first.'); return; }
+  const names = cast.map(m=>`${m.name} (${m.look})`).join('\n');
+  const product = document.getElementById('castProduct').value;
+  const notes = document.getElementById('castNotes').value;
+  const body = encodeURIComponent(`Hi KWII,\n\nI'd like to book a campaign.\n\nCast:\n${names}\n\n${product?'Product: '+product+'\n\n':''}${notes?'Notes: '+notes+'\n\n':''}Please send availability and pricing.\n\nThanks`);
+  window.location.href = `mailto:lexvancac@gmail.com?subject=KWII%20Cast%20Brief&body=${body}`;
+}
+
+// ─── ROSTER PAGE ───
+const PLACEHOLDER_BG = ['#1a0812','#0a1208','#120814','#160e04','#060c16'];
+const PLACEHOLDER_CLR = ['rgba(245,178,203,0.15)','rgba(12,110,62,0.2)','rgba(242,21,107,0.12)','rgba(245,178,203,0.1)','rgba(12,110,62,0.15)'];
+
+let rosterFilter = 'all';
+
+function buildRoster() {
+  const grid = document.getElementById('rosterGrid');
+  grid.innerHTML = '';
+  const filtered = rosterFilter === 'all' ? MODELS : MODELS.filter(m => m.gender === rosterFilter);
+  filtered.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'r-card';
+    div.dataset.gender = m.gender;
+    const inCast = cast.findIndex(x=>x.id===m.id) !== -1;
+    const imgHtml = m.img
+      ? `<img class="r-card-img" src="${m.img}" alt="${m.name}"/>`
+      : `<div class="r-card-placeholder" style="background:${PLACEHOLDER_BG[i%5]};color:${PLACEHOLDER_CLR[i%5]};">${m.name[0]}</div>`;
+    div.innerHTML = `
+      ${imgHtml}
+      <div class="r-card-gender-tag">${m.gender==='F'?'WOMEN':'MEN'}</div>
+      <div class="r-card-body">
+        <div class="r-card-name">${m.name}</div>
+        <div class="r-card-look">${m.look}</div>
+        <div class="r-card-price">From $50 / still</div>
+        <button class="r-add-btn${inCast?' added':''}" id="rb-${m.id}" onclick="toggleModel(${m.id}); syncRosterBtns();">
+          ${inCast ? '✓ IN CAST' : '+ ADD TO CAST'}
+        </button>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+
+function syncRosterBtns() {
+  MODELS.forEach(m => {
+    const btn = document.getElementById('rb-'+m.id);
+    if(!btn) return;
+    const inCast = cast.findIndex(x=>x.id===m.id) !== -1;
+    btn.textContent = inCast ? '✓ IN CAST' : '+ ADD TO CAST';
+    btn.classList.toggle('added', inCast);
+  });
+}
+
+function filterRoster(filter, btn) {
+  rosterFilter = filter;
+  document.querySelectorAll('.rf').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildRoster();
+}
+
+function openRoster() {
+  buildRoster();
+  document.getElementById('roster-page').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeRoster() {
+  document.getElementById('roster-page').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ─── QUOTE CALCULATOR ───
+function calcStills(n) {
+  let t = 0;
+  if (n >= 1) t += Math.min(n, 3) * 50;
+  if (n > 3)  t += Math.min(n - 3, 7) * 35;
+  if (n > 10) t += Math.min(n - 10, 15) * 22;
+  if (n > 25) t += (n - 25) * 12;
+  return t;
+}
+function calcVideos(n) {
+  let t = 0;
+  if (n >= 1) t += Math.min(n, 3) * 150;
+  if (n > 3)  t += Math.min(n - 3, 5) * 110;
+  if (n > 8)  t += (n - 8) * 80;
+  return t;
+}
+function updateQuote() {
+  const s    = +document.getElementById('stillsSlider').value;
+  const v    = +document.getElementById('videosSlider').value;
+  const rush = document.getElementById('rushToggle').checked;
+
+  document.getElementById('stillsCount').textContent = s;
+  document.getElementById('videosCount').textContent = v;
+
+  // Slider fill
+  ['stillsSlider','videosSlider'].forEach(id => {
+    const sl = document.getElementById(id);
+    const pct = (sl.value / sl.max) * 100;
+    sl.style.background = `linear-gradient(to right, var(--pink-hot) ${pct}%, rgba(255,255,255,0.12) ${pct}%)`;
+  });
+
+  const st       = calcStills(s);
+  const vt       = calcVideos(v);
+  const rushFee  = rush ? 100 : 0;
+  const total    = st + vt + rushFee;
+  const fullRate = s * 50 + v * 150 + rushFee;
+  const savings  = fullRate - total;
+  const assets   = s + v;
+
+  const empty  = document.getElementById('qcEmpty');
+  const active = document.getElementById('qcActive');
+
+  if (s === 0 && v === 0) {
+    empty.style.display  = '';
+    active.style.display = 'none';
+    return;
+  }
+  empty.style.display  = 'none';
+  active.style.display = 'block';
+
+  let bd = '';
+  if (s > 0) bd += `<div class="qc-bd-line"><span>${s} still${s>1?'s':''}</span><span>$${st}</span></div>`;
+  if (v > 0) bd += `<div class="qc-bd-line"><span>${v} video${v>1?'s':''}</span><span>$${vt}</span></div>`;
+  if (rush)  bd += `<div class="qc-bd-line"><span>Rush delivery</span><span>$100</span></div>`;
+  document.getElementById('qcBreakdown').innerHTML = bd;
+  document.getElementById('qcTotalNum').textContent = `$${total}`;
+  document.getElementById('qcSavings').textContent  = savings > 0 ? `↓ You save $${savings} vs. standard rates` : '';
+  document.getElementById('qcAvg').textContent      = assets > 0 ? `~$${Math.round(total/assets)} per asset` : '';
+}
+function bookFromQuote() {
+  const s    = +document.getElementById('stillsSlider').value;
+  const v    = +document.getElementById('videosSlider').value;
+  const rush = document.getElementById('rushToggle').checked;
+  const total = calcStills(s) + calcVideos(v) + (rush ? 100 : 0);
+  const parts = [];
+  if (s > 0) parts.push(`${s} still${s>1?'s':''}`);
+  if (v > 0) parts.push(`${v} video${v>1?'s':''}`);
+  if (rush)  parts.push('Rush 24hr');
+  openModal(`Custom Quote — ${parts.join(' · ')} — $${total}`);
+}
+
+// ─── BOOKING MODAL ───
+let currentPkg = '';
+function openModal(pkg) {
+  currentPkg = pkg;
+  document.getElementById('modalPkg').textContent = pkg;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeModal(); });
+function submitBooking() {
+  const name = document.getElementById('bName').value;
+  const email = document.getElementById('bEmail').value;
+  const brand = document.getElementById('bBrand').value;
+  const notes = document.getElementById('bNotes').value;
+  if(!name||!email){ alert('Name and email required.'); return; }
+  const body = encodeURIComponent(`Package: ${currentPkg}\n\nName: ${name}\nEmail: ${email}\nBrand: ${brand}\n\nNotes:\n${notes}`);
+  window.location.href = `mailto:lexvancac@gmail.com?subject=KWII%20Booking%20%E2%80%94%20${encodeURIComponent(currentPkg)}&body=${body}`;
+  closeModal();
+}
+</script>
+</body>
+</html>
